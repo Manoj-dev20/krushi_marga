@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FairTrade Intelligence — BGS Hackathon</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soil: #1a1208;
+    --bark: #2d1f0e;
+    --earth: #3d2b15;
+    --wheat: #c8963e;
+    --harvest: #e8b84b;
+    --leaf: #4a7c45;
+    --sprout: #6aaf64;
+    --sky: #89c4e1;
+    --alert: #e05252;
+    --warning: #e07d30;
+    --safe: #5ab55a;
+    --cream: #f5edd8;
+    --parchment: #ede0c4;
+    --fog: rgba(245,237,216,0.07);
+    --glass: rgba(40,28,12,0.85);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--soil);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Radial bg glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80vw;
+    height: 60vh;
+    background: radial-gradient(ellipse, rgba(200,150,62,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(200,150,62,0.2);
+    background: linear-gradient(180deg, rgba(26,18,8,0.95) 0%, rgba(26,18,8,0) 100%);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--wheat), var(--harvest));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 20px rgba(200,150,62,0.35);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--harvest) 0%, var(--cream) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-sub {
+    font-size: 0.65rem;
+    color: rgba(245,237,216,0.4);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid rgba(200,150,62,0.3);
+    border-radius: 40px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--harvest);
+    background: rgba(200,150,62,0.08);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--sprout);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity:1; transform: scale(1); }
+    50% { opacity:0.5; transform: scale(0.8); }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 72px 24px 48px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    background: rgba(200,150,62,0.12);
+    border: 1px solid rgba(200,150,62,0.3);
+    border-radius: 40px;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--wheat);
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--cream);
+    margin-bottom: 18px;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--wheat), var(--harvest), var(--sprout));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    max-width: 560px;
+    margin: 0 auto 48px;
+    color: rgba(245,237,216,0.55);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── PIPELINE VISUAL ── */
+  .pipeline {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding: 0 48px 64px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .pipe-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .pipe-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -18px;
+    top: 12px;
+    color: rgba(200,150,62,0.4);
+    font-size: 0.8rem;
+  }
+
+  .pipe-node {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid rgba(200,150,62,0.25);
+    background: rgba(200,150,62,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+
+  .pipe-node.active {
+    border-color: var(--wheat);
+    background: rgba(200,150,62,0.2);
+    box-shadow: 0 0 16px rgba(200,150,62,0.3);
+  }
+
+  .pipe-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.05em;
+    color: rgba(245,237,216,0.4);
+    text-align: center;
+    max-width: 60px;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  /* ── MAIN FORM SECTION ── */
+  .main {
+    position: relative;
+    z-index: 10;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--wheat);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(200,150,62,0.2);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 680px) {
+    .form-grid { grid-template-columns: 1fr; }
+    header { padding: 20px 24px; }
+    .pipeline { display: none; }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1/-1; }
+
+  label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(245,237,216,0.5);
+  }
+
+  label span {
+    color: var(--wheat);
+    margin-left: 4px;
+  }
+
+  input, select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200,150,62,0.2);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem;
+    outline: none;
+    transition: all 0.25s ease;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--wheat);
+    background: rgba(200,150,62,0.07);
+    box-shadow: 0 0 0 3px rgba(200,150,62,0.1), inset 0 0 16px rgba(200,150,62,0.04);
+  }
+
+  input::placeholder { color: rgba(245,237,216,0.2); }
+
+  select option {
+    background: var(--bark);
+    color: var(--cream);
+  }
+
+  .input-hint {
+    font-size: 0.62rem;
+    color: rgba(245,237,216,0.3);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── BUYER SELECT SECTION ── */
+  .buyer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 700px) { .buyer-grid { grid-template-columns: 1fr 1fr; } }
+
+  .buyer-card {
+    border: 1px solid rgba(200,150,62,0.15);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .buyer-card:hover {
+    border-color: rgba(200,150,62,0.35);
+    background: rgba(200,150,62,0.06);
+  }
+
+  .buyer-card.selected {
+    border-color: var(--wheat);
+    background: rgba(200,150,62,0.12);
+    box-shadow: 0 0 20px rgba(200,150,62,0.15);
+  }
+
+  .buyer-card input[type="radio"] { display: none; }
+
+  .buyer-id-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--wheat);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .buyer-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .buyer-rep {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rep-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .rep-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+  .rep-score { font-size: 0.6rem; color: rgba(245,237,216,0.4); }
+
+  /* ── SUBMIT BUTTON ── */
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--wheat) 0%, var(--harvest) 100%);
+    border: none;
+    border-radius: 12px;
+    color: var(--soil);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .submit-btn:hover::before { left: 100%; }
+
+  .submit-btn:hover {
+    box-shadow: 0 8px 32px rgba(200,150,62,0.4);
+    transform: translateY(-2px);
+  }
+
+  .submit-btn:active { transform: translateY(0); }
+
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── LOADING STATE ── */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,8,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .loading-overlay.active { display: flex; }
+
+  .loader-pipeline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .loader-node {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(200,150,62,0.2);
+    animation: loaderWave 1.4s ease-in-out infinite;
+  }
+
+  .loader-node:nth-child(1) { animation-delay: 0s; }
+  .loader-node:nth-child(2) { animation-delay: 0.2s; }
+  .loader-node:nth-child(3) { animation-delay: 0.4s; }
+  .loader-node:nth-child(4) { animation-delay: 0.6s; }
+  .loader-node:nth-child(5) { animation-delay: 0.8s; }
+  .loader-node:nth-child(6) { animation-delay: 1s; }
+  .loader-node:nth-child(7) { animation-delay: 1.2s; }
+
+  @keyframes loaderWave {
+    0%, 80%, 100% { background: rgba(200,150,62,0.2); transform: scale(1); }
+    40% { background: var(--harvest); transform: scale(1.5); }
+  }
+
+  .loading-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    color: var(--harvest);
+  }
+
+  .loading-sub {
+    font-size: 0.72rem;
+    color: rgba(245,237,216,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── RESULT PANEL ── */
+  #result-panel {
+    display: none;
+    margin-top: 48px;
+    animation: slideUp 0.5s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Decision Banner */
+  .decision-banner {
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .decision-banner.accept {
+    background: linear-gradient(135deg, rgba(90,181,90,0.12), rgba(90,181,90,0.06));
+    border: 1px solid rgba(90,181,90,0.35);
+  }
+
+  .decision-banner.negotiate {
+    background: linear-gradient(135deg, rgba(224,125,48,0.12), rgba(224,125,48,0.06));
+    border: 1px solid rgba(224,125,48,0.35);
+  }
+
+  .decision-banner.reject {
+    background: linear-gradient(135deg, rgba(224,82,82,0.12), rgba(224,82,82,0.06));
+    border: 1px solid rgba(224,82,82,0.35);
+  }
+
+  .decision-emoji-big {
+    font-size: 3rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .decision-content { flex: 1; }
+
+  .decision-verdict {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .decision-headline { 
+    font-size: 0.88rem;
+    color: rgba(245,237,216,0.75);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .decision-tx {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: rgba(245,237,216,0.3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .risk-meter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .risk-label { font-size: 0.65rem; letter-spacing: 0.1em; color: rgba(245,237,216,0.4); text-transform: uppercase; }
+  .risk-bar-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .risk-score-num { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,150,62,0.15);
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .info-card-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--wheat);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.8rem;
+  }
+
+  .metric-row:last-child { border-bottom: none; }
+
+  .metric-key { color: rgba(245,237,216,0.45); font-size: 0.72rem; }
+  .metric-val { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem; }
+
+  /* Status badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+
+  .badge-green { background: rgba(90,181,90,0.15); color: var(--safe); border: 1px solid rgba(90,181,90,0.25); }
+  .badge-orange { background: rgba(224,125,48,0.15); color: var(--warning); border: 1px solid rgba(224,125,48,0.25); }
+  .badge-red { background: rgba(224,82,82,0.15); color: var(--alert); border: 1px solid rgba(224,82,82,0.25); }
+  .badge-blue { background: rgba(137,196,225,0.15); color: var(--sky); border: 1px solid rgba(137,196,225,0.25); }
+  .badge-gold { background: rgba(200,150,62,0.15); color: var(--harvest); border: 1px solid rgba(200,150,62,0.25); }
+
+  /* Fraud flags */
+  .flag-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+
+  .flag-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(224,82,82,0.06);
+    border: 1px solid rgba(224,82,82,0.2);
+    border-radius: 8px;
+    font-size: 0.72rem;
+    color: rgba(245,237,216,0.7);
+  }
+
+  /* Action plan */
+  .action-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    background: rgba(200,150,62,0.06);
+    border: 1px solid rgba(200,150,62,0.18);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .action-item:hover {
+    background: rgba(200,150,62,0.12);
+    border-color: rgba(200,150,62,0.35);
+  }
+
+  .action-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(200,150,62,0.2);
+    border: 1px solid var(--wheat);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: var(--wheat);
+    flex-shrink: 0;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .action-text { font-size: 0.78rem; color: rgba(245,237,216,0.75); line-height: 1.5; }
+  .action-type { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--wheat); margin-bottom: 3px; }
+
+  /* Blockchain certificate */
+  .blockchain-card {
+    background: linear-gradient(135deg, rgba(137,196,225,0.05), rgba(200,150,62,0.05));
+    border: 1px solid rgba(137,196,225,0.2);
+    border-radius: 14px;
+    padding: 22px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .hash-display {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(137,196,225,0.15);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.7rem;
+    color: var(--sky);
+    word-break: break-all;
+    letter-spacing: 0.05em;
+    margin-top: 8px;
+    margin-bottom: 12px;
+  }
+
+  .verify-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border: 1px solid rgba(137,196,225,0.3);
+    border-radius: 8px;
+    background: rgba(137,196,225,0.08);
+    color: var(--sky);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .verify-btn:hover { background: rgba(137,196,225,0.15); border-color: var(--sky); }
+
+  /* Group negotiation highlight */
+  .group-card {
+    background: linear-gradient(135deg, rgba(106,175,100,0.08), rgba(74,124,69,0.04));
+    border: 1px solid rgba(106,175,100,0.25);
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .group-farmers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .farmer-tag {
+    padding: 5px 12px;
+    background: rgba(106,175,100,0.1);
+    border: 1px solid rgba(106,175,100,0.2);
+    border-radius: 20px;
+    font-size: 0.68rem;
+    color: var(--sprout);
+  }
+
+  /* Sheets saved indicator */
+  .sheets-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 600px) { .sheets-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .sheet-tab {
+    padding: 10px 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.62rem;
+    color: rgba(245,237,216,0.4);
+    transition: all 0.3s ease;
+  }
+
+  .sheet-tab.saved {
+    border-color: rgba(90,181,90,0.3);
+    background: rgba(90,181,90,0.06);
+    color: var(--safe);
+  }
+
+  .sheet-tab .tab-icon { font-size: 1rem; display: block; margin-bottom: 4px; }
+
+  /* Error state */
+  .error-box {
+    display: none;
+    padding: 20px 24px;
+    background: rgba(224,82,82,0.08);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 12px;
+    color: var(--alert);
+    font-size: 0.82rem;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  .error-box.show { display: block; }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid rgba(200,150,62,0.1);
+    color: rgba(245,237,216,0.2);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  footer a { color: var(--wheat); text-decoration: none; }
+
+  /* Separator */
+  .sep {
+    width: 100%;
+    height: 1px;
+    background: rgba(200,150,62,0.12);
+    margin: 32px 0;
+  }
+
+  /* Divider label */
+  .divider-label {
+    text-align: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(200,150,62,0.4);
+    margin: 32px 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .divider-label::before, .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(200,150,62,0.15);
+  }
+
+  /* ── SAMPLE DATA BUTTONS ── */
+  .sample-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .sample-btn {
+    padding: 8px 16px;
+    border: 1px solid rgba(200,150,62,0.2);
+    border-radius: 8px;
+    background: rgba(200,150,62,0.05);
+    color: rgba(245,237,216,0.55);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.05em;
+  }
+
+  .sample-btn:hover {
+    border-color: var(--wheat);
+    color: var(--cream);
+    background: rgba(200,150,62,0.1);
+  }
+
+  /* New Trade button */
+  .new-trade-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: 1px solid rgba(200,150,62,0.3);
+    border-radius: 10px;
+    background: rgba(200,150,62,0.08);
+    color: var(--harvest);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 24px;
+  }
+
+  .new-trade-btn:hover {
+    background: rgba(200,150,62,0.15);
+    border-color: var(--wheat);
+  }
+
+  /* Price visual comparison */
+  .price-compare {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    align-items: flex-end;
+  }
+
+  .price-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .price-bar-outer {
+    width: 100%;
+    height: 60px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .price-bar-inner {
+    width: 100%;
+    border-radius: 4px;
+    transition: height 1s ease;
+  }
+
+  .price-bar-label { font-size: 0.6rem; color: rgba(245,237,216,0.4); }
+  .price-bar-value { font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="loader-pipeline">
+    <div class="loader-node"></div>
+    <div class="loader-node"></div>
+    <div class="loader-node"></div>
+    <div class="loader-node"></div>
+    <div class="loader-node"></div>
+    <div class="loader-node"></div>
+    <div class="loader-node"></div>
+  </div>
+  <div class="loading-text">Analyzing Trade...</div>
+  <div class="loading-sub" id="loading-step">Running Price Intelligence Engine</div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌾</div>
+    <div>
+      <div class="logo-text">FairTrade Intelligence</div>
+      <div class="logo-sub">BGS Hackathon · Farmer Protection System</div>
+    </div>
+  </div>
+  <div class="status-pill">
+    <div class="status-dot"></div>
+    n8n Connected
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">🇮🇳 Powered by n8n · AI Trade Analysis</div>
+  <h1>Protect Every<br><span>Farmer's Harvest</span></h1>
+  <p>Submit a trade to instantly analyze fair pricing, detect buyer fraud, find group bargaining opportunities, and receive a blockchain-verified transaction certificate.</p>
+</section>
+
+<!-- Pipeline visual -->
+<div class="pipeline">
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-1">📋</div>
+    <div class="pipe-label">Validate</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-2">📊</div>
+    <div class="pipe-label">Price Intel</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-3">🔍</div>
+    <div class="pipe-label">Fraud Check</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-4">🧬</div>
+    <div class="pipe-label">Buyer DNA</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-5">👥</div>
+    <div class="pipe-label">Group Nego</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-6">🔗</div>
+    <div class="pipe-label">Blockchain</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-7">⚖️</div>
+    <div class="pipe-label">Decision</div>
+  </div>
+  <div class="pipe-step">
+    <div class="pipe-node" id="pipe-8">📁</div>
+    <div class="pipe-label">G-Sheets</div>
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="main">
+
+  <!-- Section: Trade Submission -->
+  <div class="section-label">01 — Trade Submission Form</div>
+
+  <!-- Sample data quick-fill -->
+  <div class="sample-btns">
+    <div class="sample-btn" onclick="fillSample('fair')">✅ Fair Trade Sample</div>
+    <div class="sample-btn" onclick="fillSample('fraud')">🚨 Fraudulent Trade Sample</div>
+    <div class="sample-btn" onclick="fillSample('negotiate')">🤝 Negotiate Sample</div>
+    <div class="sample-btn" onclick="fillSample('group')">👥 Group Opportunity Sample</div>
+  </div>
+
+  <form id="trade-form" onsubmit="return false;">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Farmer ID <span>*</span></label>
+        <input type="text" id="farmer_id" placeholder="e.g. F101" autocomplete="off">
+        <div class="input-hint">Unique identifier for the farmer</div>
+      </div>
+
+      <div class="form-group">
+        <label>Location <span>*</span></label>
+        <input type="text" id="location" placeholder="e.g. Kolhapur, Maharashtra">
+      </div>
+
+      <div class="form-group">
+        <label>Crop Type <span>*</span></label>
+        <select id="crop_type">
+          <option value="">— Select crop —</option>
+          <option value="sugarcane">🎋 Sugarcane</option>
+          <option value="wheat">🌾 Wheat</option>
+          <option value="rice">🍚 Rice</option>
+          <option value="cotton">🌸 Cotton</option>
+          <option value="tomato">🍅 Tomato</option>
+          <option value="onion">🧅 Onion</option>
+          <option value="potato">🥔 Potato</option>
+          <option value="maize">🌽 Maize</option>
+          <option value="soybean">🫘 Soybean</option>
+          <option value="groundnut">🥜 Groundnut</option>
+          <option value="turmeric">🟡 Turmeric</option>
+          <option value="chilli">🌶️ Chilli</option>
+          <option value="banana">🍌 Banana</option>
+          <option value="mango">🥭 Mango</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Quantity (kg) <span>*</span></label>
+        <input type="number" id="quantity_kg" placeholder="e.g. 1000" min="1">
+        <div class="input-hint">Total weight being traded</div>
+      </div>
+
+      <div class="form-group">
+        <label>Offered Price per kg (₹) <span>*</span></label>
+        <input type="number" id="offered_price_per_unit" placeholder="e.g. 2.50" step="0.01" min="0.01">
+        <div class="input-hint">Price offered by the buyer</div>
+      </div>
+
+      <div class="form-group">
+        <label>Total Value (₹)</label>
+        <input type="text" id="total_preview" placeholder="Auto-calculated" readonly style="opacity:0.6; cursor:not-allowed;">
+        <div class="input-hint">Calculated from quantity × price</div>
+      </div>
+    </div>
+
+    <!-- Buyer Selection -->
+    <div class="form-group" style="margin-bottom:24px;">
+      <label style="margin-bottom:12px; display:block;">Select Buyer <span>*</span></label>
+      <div class="buyer-grid">
+        <label class="buyer-card" id="bc-BUYER001">
+          <input type="radio" name="buyer_id" value="BUYER001" onchange="selectBuyer('BUYER001')">
+          <div class="buyer-id-tag">BUYER001</div>
+          <div class="buyer-name">Ramesh Trading Co.</div>
+          <div class="buyer-rep">
+            <div class="rep-bar"><div class="rep-fill" style="width:28%; background:var(--alert);"></div></div>
+            <span class="rep-score">28/100</span>
+          </div>
+        </label>
+        <label class="buyer-card" id="bc-BUYER002">
+          <input type="radio" name="buyer_id" value="BUYER002" onchange="selectBuyer('BUYER002')">
+          <div class="buyer-id-tag">BUYER002</div>
+          <div class="buyer-name">Green Valley Agro</div>
+          <div class="buyer-rep">
+            <div class="rep-bar"><div class="rep-fill" style="width:87%; background:var(--safe);"></div></div>
+            <span class="rep-score">87/100</span>
+          </div>
+        </label>
+        <label class="buyer-card" id="bc-BUYER003">
+          <input type="radio" name="buyer_id" value="BUYER003" onchange="selectBuyer('BUYER003')">
+          <div class="buyer-id-tag">BUYER003</div>
+          <div class="buyer-name">City Market Traders</div>
+          <div class="buyer-rep">
+            <div class="rep-bar"><div class="rep-fill" style="width:42%; background:var(--warning);"></div></div>
+            <span class="rep-score">42/100</span>
+          </div>
+        </label>
+        <label class="buyer-card" id="bc-BUYER004">
+          <input type="radio" name="buyer_id" value="BUYER004" onchange="selectBuyer('BUYER004')">
+          <div class="buyer-id-tag">BUYER004</div>
+          <div class="buyer-name">Sunrise Exports</div>
+          <div class="buyer-rep">
+            <div class="rep-bar"><div class="rep-fill" style="width:92%; background:var(--safe);"></div></div>
+            <span class="rep-score">92/100</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group full" style="margin-bottom:8px;">
+      <label>Buyer Name (optional)</label>
+      <input type="text" id="buyer_name" placeholder="Will be auto-filled from selection">
+    </div>
+
+    <div class="sep"></div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitTrade()">
+      <span>🌾</span>
+      <span id="btn-text">Analyze Trade &amp; Submit to n8n</span>
+    </button>
+
+    <div class="error-box" id="error-box"></div>
+  </form>
+
+  <!-- Results -->
+  <div id="result-panel">
+
+    <!-- Decision Banner -->
+    <div class="section-label">02 — Trade Analysis Result</div>
+    <div class="decision-banner" id="decision-banner">
+      <div class="decision-emoji-big" id="result-emoji">⚖️</div>
+      <div class="decision-content">
+        <div class="decision-verdict" id="result-verdict">—</div>
+        <div class="decision-headline" id="result-headline">—</div>
+        <div class="decision-tx" id="result-tx">—</div>
+        <div class="risk-meter" style="margin-top:16px;">
+          <span class="risk-label">Risk Score</span>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-fill" id="risk-bar" style="width:0%;"></div>
+          </div>
+          <span class="risk-score-num" id="risk-num">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price & Buyer info -->
+    <div class="cards-grid">
+      <!-- Price Intelligence -->
+      <div class="info-card">
+        <div class="info-card-title">📊 Price Intelligence</div>
+        <div class="price-compare" id="price-bars" style="margin-bottom:16px;"></div>
+        <div id="price-rows"></div>
+      </div>
+
+      <!-- Fraud Detection -->
+      <div class="info-card">
+        <div class="info-card-title">🔍 Fraud Detection</div>
+        <div id="fraud-content"></div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <!-- Buyer DNA -->
+      <div class="info-card">
+        <div class="info-card-title">🧬 Buyer DNA Profile</div>
+        <div id="buyer-content"></div>
+      </div>
+
+      <!-- Group Negotiation -->
+      <div class="info-card group-card" id="group-card">
+        <div class="info-card-title">👥 Group Negotiation</div>
+        <div id="group-content"></div>
+      </div>
+    </div>
+
+    <!-- Action Plan -->
+    <div class="info-card" style="margin-bottom:16px;">
+      <div class="info-card-title">⚡ Recommended Action Plan</div>
+      <div class="action-list" id="action-list"></div>
+    </div>
+
+    <!-- Blockchain Certificate -->
+    <div class="divider-label">Blockchain Certificate</div>
+    <div class="blockchain-card" id="blockchain-card">
+      <div class="info-card-title" style="margin-bottom:8px;">🔗 Tamper-Proof Ledger Entry</div>
+      <div id="blockchain-content"></div>
+    </div>
+
+    <!-- Sheets saved -->
+    <div class="divider-label">Google Sheets — Data Saved</div>
+    <div class="sheets-grid" id="sheets-grid"></div>
+
+    <button class="new-trade-btn" onclick="resetForm()">
+      ← Analyze Another Trade
+    </button>
+
+  </div><!-- end result-panel -->
+
+</div><!-- end main -->
+
+<footer>
+  <p>🌾 FairTrade Intelligence System · BGS Hackathon · n8n Webhook: <code style="color:var(--wheat)">fair-trade/submit</code></p>
+  <p style="margin-top:8px;">Built to protect farmers from exploitative pricing across India</p>
+</footer>
+
+<script>
+// ── CONFIG ──
+const N8N_WEBHOOK = 'https://maya143.app.n8n.cloud/webhook/fair-trade/submit';
+
+const buyerNames = {
+  BUYER001: 'Ramesh Trading Co.',
+  BUYER002: 'Green Valley Agro',
+  BUYER003: 'City Market Traders',
+  BUYER004: 'Sunrise Exports'
+};
+
+// ── SAMPLE DATA ──
+const samples = {
+  fair: {
+    farmer_id: 'F201',
+    crop_type: 'wheat',
+    quantity_kg: 800,
+    offered_price_per_unit: 22.5,
+    buyer_id: 'BUYER002',
+    location: 'Pune, Maharashtra'
+  },
+  fraud: {
+    farmer_id: 'F305',
+    crop_type: 'sugarcane',
+    quantity_kg: 2000,
+    offered_price_per_unit: 1.8,
+    buyer_id: 'BUYER001',
+    location: 'Kolhapur, Maharashtra'
+  },
+  negotiate: {
+    farmer_id: 'F412',
+    crop_type: 'rice',
+    quantity_kg: 500,
+    offered_price_per_unit: 17,
+    buyer_id: 'BUYER003',
+    location: 'Ratnagiri, Maharashtra'
+  },
+  group: {
+    farmer_id: 'F108',
+    crop_type: 'sugarcane',
+    quantity_kg: 600,
+    offered_price_per_unit: 2.9,
+    buyer_id: 'BUYER004',
+    location: 'Sangli, Maharashtra'
+  }
+};
+
+function fillSample(type) {
+  const s = samples[type];
+  document.getElementById('farmer_id').value = s.farmer_id;
+  document.getElementById('crop_type').value = s.crop_type;
+  document.getElementById('quantity_kg').value = s.quantity_kg;
+  document.getElementById('offered_price_per_unit').value = s.offered_price_per_unit;
+  document.getElementById('location').value = s.location;
+  document.getElementById('buyer_name').value = buyerNames[s.buyer_id];
+  selectBuyer(s.buyer_id);
+  document.querySelector(`input[value="${s.buyer_id}"]`).checked = true;
+  updateTotalPreview();
+}
+
+function selectBuyer(id) {
+  document.querySelectorAll('.buyer-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('bc-' + id);
+  if (card) card.classList.add('selected');
+  document.getElementById('buyer_name').value = buyerNames[id] || '';
+}
+
+// Auto-calc total
+['quantity_kg', 'offered_price_per_unit'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateTotalPreview);
+});
+
+function updateTotalPreview() {
+  const qty = parseFloat(document.getElementById('quantity_kg').value) || 0;
+  const price = parseFloat(document.getElementById('offered_price_per_unit').value) || 0;
+  const total = qty * price;
+  document.getElementById('total_preview').value = total > 0 ? '₹' + total.toFixed(2) : '';
+}
+
+// ── PIPELINE ANIMATION ──
+function animatePipeline() {
+  const steps = [1,2,3,4,5,6,7,8];
+  const labels = [
+    'Validating inputs...',
+    'Analyzing market price...',
+    'Running fraud detection...',
+    'Profiling buyer DNA...',
+    'Finding group opportunities...',
+    'Generating blockchain hash...',
+    'Running decision engine...',
+    'Saving to Google Sheets...'
+  ];
+  let i = 0;
+  steps.forEach(s => document.getElementById('pipe-' + s).classList.remove('active'));
+  const interval = setInterval(() => {
+    if (i < steps.length) {
+      document.getElementById('pipe-' + steps[i]).classList.add('active');
+      document.getElementById('loading-step').textContent = labels[i];
+      i++;
+    } else {
+      clearInterval(interval);
+    }
+  }, 600);
+  return interval;
+}
+
+// ── SUBMIT ──
+async function submitTrade() {
+  const farmer_id = document.getElementById('farmer_id').value.trim();
+  const crop_type = document.getElementById('crop_type').value;
+  const quantity_kg = parseFloat(document.getElementById('quantity_kg').value);
+  const offered_price_per_unit = parseFloat(document.getElementById('offered_price_per_unit').value);
+  const location = document.getElementById('location').value.trim();
+  const buyer_id = document.querySelector('input[name="buyer_id"]:checked')?.value;
+  const buyer_name = document.getElementById('buyer_name').value.trim();
+
+  // Validation
+  const errors = [];
+  if (!farmer_id) errors.push('Farmer ID is required');
+  if (!crop_type) errors.push('Crop type is required');
+  if (!quantity_kg || quantity_kg <= 0) errors.push('Valid quantity is required');
+  if (!offered_price_per_unit || offered_price_per_unit <= 0) errors.push('Valid offered price is required');
+  if (!buyer_id) errors.push('Please select a buyer');
+
+  const errBox = document.getElementById('error-box');
+  if (errors.length > 0) {
+    errBox.innerHTML = '⚠️ ' + errors.join(' · ');
+    errBox.classList.add('show');
+    return;
+  }
+  errBox.classList.remove('show');
+
+  // Show loading
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('result-panel').style.display = 'none';
+  const pipeInterval = animatePipeline();
+
+  const payload = {
+    farmer_id,
+    crop_type,
+    quantity_kg,
+    offered_price_per_unit,
+    location: location || 'Unknown',
+    buyer_id,
+    buyer_name: buyer_name || buyerNames[buyer_id] || 'Unknown'
+  };
+
+  try {
+    const res = await fetch(N8N_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    clearInterval(pipeInterval);
+
+    // Mark all pipeline steps active
+    [1,2,3,4,5,6,7,8].forEach(s => document.getElementById('pipe-' + s).classList.add('active'));
+
+    setTimeout(() => {
+      document.getElementById('loading').classList.remove('active');
+      renderResults(data);
+    }, 800);
+
+  } catch (err) {
+    clearInterval(pipeInterval);
+    document.getElementById('loading').classList.remove('active');
+    errBox.innerHTML = `🚨 Connection error: Could not reach n8n webhook. Make sure the workflow is <strong>activated</strong> in n8n.<br><br><small style="opacity:0.6">${err.message}</small>`;
+    errBox.classList.add('show');
+  }
+}
+
+// ── RENDER RESULTS ──
+function renderResults(data) {
+  if (!data.success || !data.farmer_card) {
+    document.getElementById('error-box').innerHTML = '⚠️ Workflow returned an unexpected response. Check n8n execution logs.';
+    document.getElementById('error-box').classList.add('show');
+    return;
+  }
+
+  const fc = data.farmer_card;
+  const pa = fc.price_info;
+  const fd = fc.fraud_summary;
+  const ba = fc.buyer_card;
+  const gn = fc.group_opportunity;
+  const de = fc;
+  const bc = data.blockchain_certificate;
+  const sheets = data.sheets_saved;
+
+  // Decision banner
+  const banner = document.getElementById('decision-banner');
+  banner.className = 'decision-banner';
+  const decisionClass = fc.decision.includes('ACCEPT') ? 'accept' :
+                        fc.decision.includes('NEGOTIATE') ? 'negotiate' : 'reject';
+  banner.classList.add(decisionClass);
+
+  document.getElementById('result-emoji').textContent = fc.decision_emoji;
+  document.getElementById('result-verdict').textContent = fc.decision.replace(/_/g, ' ');
+  document.getElementById('result-headline').textContent = pa.money_impact;
+  document.getElementById('result-tx').textContent = 'TX: ' + data.transaction_id + ' · ' + new Date(data.analyzed_at).toLocaleString('en-IN');
+
+  const riskScore = fc.risk_score || 0;
+  const riskColor = riskScore >= 65 ? 'var(--alert)' : riskScore >= 35 ? 'var(--warning)' : 'var(--safe)';
+  document.getElementById('risk-bar').style.width = riskScore + '%';
+  document.getElementById('risk-bar').style.background = riskColor;
+  document.getElementById('risk-num').textContent = riskScore + '/100';
+  document.getElementById('risk-num').style.color = riskColor;
+
+  // Price bars
+  const offered = parseFloat(pa.offered.replace('₹','').replace('/kg',''));
+  const fair = parseFloat(pa.fair_market.replace('₹','').replace('/kg',''));
+  const maxPrice = Math.max(offered, fair) * 1.1;
+  const offerH = Math.round((offered / maxPrice) * 100);
+  const fairH = Math.round((fair / maxPrice) * 100);
+  const offerColor = offered < fair * 0.9 ? 'var(--alert)' : offered < fair ? 'var(--warning)' : 'var(--safe)';
+
+  document.getElementById('price-bars').innerHTML = `
+    <div class="price-bar-wrap">
+      <div class="price-bar-outer"><div class="price-bar-inner" style="height:${offerH}%; background:${offerColor};"></div></div>
+      <div class="price-bar-value" style="color:${offerColor}">${pa.offered}</div>
+      <div class="price-bar-label">Offered</div>
+    </div>
+    <div class="price-bar-wrap">
+      <div class="price-bar-outer"><div class="price-bar-inner" style="height:${fairH}%; background:var(--wheat);"></div></div>
+      <div class="price-bar-value" style="color:var(--wheat)">${pa.fair_market}</div>
+      <div class="price-bar-label">Fair Market</div>
+    </div>
+  `;
+
+  document.getElementById('price-rows').innerHTML = `
+    <div class="metric-row"><span class="metric-key">Crop</span><span class="metric-val">${pa.crop}</span></div>
+    <div class="metric-row"><span class="metric-key">Deviation</span><span class="metric-val" style="color:${offerColor}">${pa.deviation}</span></div>
+    <div class="metric-row"><span class="metric-key">Status</span><span class="metric-val">${pa.status_emoji} ${pa.status.replace(/_/g,' ')}</span></div>
+    <div class="metric-row"><span class="metric-key">Total Offered</span><span class="metric-val">${pa.total_offered}</span></div>
+    <div class="metric-row"><span class="metric-key">Fair Total</span><span class="metric-val" style="color:var(--wheat)">${pa.fair_total}</span></div>
+  `;
+
+  // Fraud
+  const fraudColor = fd.level === 'HIGH_RISK' ? 'var(--alert)' : fd.level === 'MEDIUM_RISK' ? 'var(--warning)' : fd.level === 'LOW_RISK' ? 'var(--harvest)' : 'var(--safe)';
+  let flagsHtml = '<div class="flag-list">' +
+    (fd.flags.length > 0
+      ? fd.flags.map(f => `<div class="flag-item"><span>🚩</span><span>${f.replace(/_/g,' ')}</span></div>`).join('')
+      : '<div class="flag-item" style="border-color:rgba(90,181,90,0.2);background:rgba(90,181,90,0.04);"><span>✅</span><span>No suspicious flags detected</span></div>')
+    + '</div>';
+
+  document.getElementById('fraud-content').innerHTML = `
+    <div class="metric-row">
+      <span class="metric-key">Fraud Score</span>
+      <span class="metric-val" style="color:${fraudColor}">${fd.score}/100</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-key">Risk Level</span>
+      <span class="metric-val">${fd.emoji} ${fd.level.replace(/_/g,' ')}</span>
+    </div>
+    <div style="margin-top:12px; font-size:0.65rem; letter-spacing:0.1em; color:rgba(245,237,216,0.4); text-transform:uppercase; margin-bottom:8px;">Flags Detected</div>
+    ${flagsHtml}
+  `;
+
+  // Buyer DNA
+  const buyerRiskColor = ba.risk_level === 'HIGH_RISK_BUYER' ? 'var(--alert)' : ba.risk_level === 'MODERATE_RISK_BUYER' ? 'var(--warning)' : ba.risk_level === 'TRUSTED_BUYER' ? 'var(--safe)' : 'var(--sky)';
+  document.getElementById('buyer-content').innerHTML = `
+    <div class="metric-row"><span class="metric-key">Buyer</span><span class="metric-val">${ba.name}</span></div>
+    <div class="metric-row"><span class="metric-key">Risk Level</span><span class="metric-val" style="color:${buyerRiskColor}">${ba.risk_emoji} ${ba.risk_level.replace(/_/g,' ')}</span></div>
+    <div class="metric-row"><span class="metric-key">Reputation</span><span class="metric-val" style="color:${buyerRiskColor}">${ba.reputation_score}/100</span></div>
+    ${ba.is_blacklisted ? '<div class="metric-row"><span class="metric-key">FPO Status</span><span class="metric-val" style="color:var(--alert)">🚫 BLACKLISTED</span></div>' : ''}
+    <div style="margin-top:12px; padding:10px 14px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:0.72rem; color:rgba(245,237,216,0.6); line-height:1.5;">${ba.warning}</div>
+  `;
+
+  // Group negotiation
+  if (gn.available) {
+    const farmersHtml = Array.isArray(gn.farmers_count)
+      ? ''
+      : `<div class="farmer-tag">+${gn.farmers_count} farmers available</div>`;
+    document.getElementById('group-content').innerHTML = `
+      <div class="metric-row"><span class="metric-key">Farmers Available</span><span class="metric-val" style="color:var(--sprout)">👥 ${gn.farmers_count}</span></div>
+      <div class="metric-row"><span class="metric-key">Best Market</span><span class="metric-val">${gn.best_market}</span></div>
+      <div class="metric-row"><span class="metric-key">Market Price</span><span class="metric-val" style="color:var(--sprout)">₹${gn.market_price}/kg</span></div>
+      <div style="margin-top:10px; padding:10px 14px; background:rgba(106,175,100,0.08); border-radius:8px; font-size:0.72rem; color:var(--sprout); line-height:1.5;">${gn.message}</div>
+      <div class="group-farmers">${farmersHtml}</div>
+    `;
+  } else {
+    document.getElementById('group-content').innerHTML = `
+      <div style="color:rgba(245,237,216,0.45); font-size:0.78rem; line-height:1.6;">${gn.message}</div>
+    `;
+  }
+
+  // Action plan
+  const actions = de.action_plan || [];
+  if (actions.length === 0) {
+    document.getElementById('action-list').innerHTML = `
+      <div class="action-item">
+        <div class="action-num">✓</div>
+        <div><div class="action-type">RECOMMENDED</div><div class="action-text">Deal looks fair. You may proceed with this trade.</div></div>
+      </div>`;
+  } else {
+    document.getElementById('action-list').innerHTML = actions.map((a, i) => `
+      <div class="action-item">
+        <div class="action-num">${i + 1}</div>
+        <div>
+          <div class="action-type">${a.action ? a.action.replace(/_/g,' ') : 'ACTION'}</div>
+          <div class="action-text">${a.description}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Blockchain
+  document.getElementById('blockchain-content').innerHTML = `
+    <div class="metric-row"><span class="metric-key">Chain Integrity</span><span class="metric-val" style="color:var(--safe)">✅ ${bc.chain_integrity}</span></div>
+    <div class="metric-row"><span class="metric-key">Flagged</span><span class="metric-val" style="color:${bc.is_flagged?'var(--alert)':'var(--safe)'}">${bc.is_flagged ? '🚨 YES' : '✅ NO'}</span></div>
+    <div style="font-size:0.62rem;color:rgba(245,237,216,0.35);letter-spacing:0.1em;text-transform:uppercase;margin-top:14px;margin-bottom:4px;">Block Hash (SHA-256)</div>
+    <div class="hash-display">${bc.block_hash}</div>
+    <a class="verify-btn" href="${bc.verification_url}" target="_blank">🔍 Verify on Ledger ↗</a>
+  `;
+
+  // Sheets saved
+  const sheetDefs = [
+    { key: 'transaction_log',   label: '📋 Transaction\nLog', icon: '📋' },
+    { key: 'fraud_alert',       label: '🚨 Fraud\nAlerts',    icon: '🚨' },
+    { key: 'buyer_registry',    label: '👤 Buyer\nRegistry',  icon: '👤' },
+    { key: 'blockchain_ledger', label: '🔗 Blockchain\nLedger', icon: '🔗' },
+    { key: 'group_negotiation', label: '👥 Group\nNego',      icon: '👥' },
+  ];
+  document.getElementById('sheets-grid').innerHTML = sheetDefs.map(s => `
+    <div class="sheet-tab ${sheets[s.key] ? 'saved' : ''}">
+      <span class="tab-icon">${s.icon}</span>
+      ${s.label.split('\n').join('<br>')}
+      ${sheets[s.key] ? '<br><strong style="color:var(--safe)">✓ Saved</strong>' : '<br><span style="opacity:0.4">Skipped</span>'}
+    </div>
+  `).join('');
+
+  // Show result panel
+  document.getElementById('result-panel').style.display = 'block';
+  document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetForm() {
+  document.getElementById('result-panel').style.display = 'none';
+  document.getElementById('error-box').classList.remove('show');
+  document.querySelectorAll('.buyer-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('input[name="buyer_id"]').forEach(r => r.checked = false);
+  [1,2,3,4,5,6,7,8].forEach(s => document.getElementById('pipe-' + s).classList.remove('active'));
+  document.getElementById('trade-form').reset();
+  document.getElementById('total_preview').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
